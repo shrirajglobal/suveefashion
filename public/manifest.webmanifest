@@ -1,0 +1,16 @@
+{
+  "name": "Suvee Fashion — Premium Wholesale Kurtis",
+  "short_name": "Suvee Fashion",
+  "description": "Wholesale kurti manufacturer from Howrah. 500+ designs. Minimum order 1 set.",
+  "theme_color": "#732639",
+  "background_color": "#F5F0EB",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [
+    { "src": "/pwa-icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/pwa-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

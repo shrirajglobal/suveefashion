@@ -1,32 +1,23 @@
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { usePublicContent } from "@/hooks/use-public-content";
-import { breadcrumbs, productPath, productSchema } from "@/lib/public-catalogue";
+import { breadcrumbs, categoryPath, productPath, productSchema, type PublicCategory, type PublicProduct } from "@/lib/public-catalogue";
 import SEOHead from "@/components/SEOHead";
 import { Button } from "@/components/ui/button";
-import NotFound from "./NotFound";
 
-export default function ProductDetail() {
-  const { slug } = useParams();
-  const { data, isLoading, isError } = usePublicContent();
+export default function ProductDetail({ product, category }: { product: PublicProduct; category: PublicCategory | null }) {
   const { user, buyerStatus, discountPercent } = useAuth();
-  const product = data?.products.find(p => productPath(p).split("/").pop() === slug || p.id === slug?.slice(-36));
   const approved = !!user && buyerStatus === "approved";
-  const price = useQuery({ queryKey: ["product-price", product?.id, user?.id, approved], enabled: approved && !!product, queryFn: async () => {
-    const { data, error } = await supabase.from("products").select("wsp").eq("id", product!.id).single();
+  const price = useQuery({ queryKey: ["product-price", product.id, user?.id, approved], enabled: approved, queryFn: async () => {
+    const { data, error } = await supabase.from("products").select("wsp").eq("id", product.id).single();
     if (error) throw error;
     return Number(data.wsp);
   } });
-  if (isLoading) return <div className="container py-12">Loading product details...</div>;
-  if (isError) return <div className="container py-12">Could not load product details. Please refresh the page.</div>;
-  if (!product) return <NotFound />;
-  if (`/product/${slug}` !== productPath(product)) return <Navigate to={productPath(product)} replace />;
-  const trail = [{ name: "Home", path: "/" }, { name: "Catalogues", path: "/catalogues" }, { name: product.name, path: productPath(product) }];
+  const trail = [{ name: "Home", path: "/" }, { name: "Catalogues", path: "/catalogues" }, ...(category ? [{ name: category.name, path: categoryPath(category) }] : []), { name: product.name, path: productPath(product) }];
   return <div className="container py-10 md:py-16">
     <SEOHead title={`${product.name} | Suvee Fashion`} description={`${product.name}. ${product.fabric || "Wholesale kurti"}. Sizes: ${product.sizes}. ${product.pcs_per_set} pieces per set. Minimum order 1 set. Ask Suvee Fashion for availability.`} ogImage={product.image_url || undefined} jsonLd={{ "@context": "https://schema.org", "@graph": [productSchema(product), breadcrumbs(trail)] }} />
-    <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground"><Link to="/">Home</Link><span>/</span><Link to="/catalogues">Catalogues</Link><span>/</span><span>{product.name}</span></nav>
+    <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-2 text-sm text-muted-foreground"><Link to="/">Home</Link><span>/</span><Link to="/catalogues">Catalogues</Link><span>/</span>{category && <><Link to={categoryPath(category)}>{category.name}</Link><span>/</span></>}<span>{product.name}</span></nav>
     <div className="grid gap-8 md:grid-cols-2">
       {product.image_url && <img src={product.image_url} alt={product.name} className="w-full rounded-lg object-contain max-h-[700px]" />}
       <div className="space-y-5"><h1 className="font-display text-2xl font-bold md:text-3xl">{product.name}</h1>

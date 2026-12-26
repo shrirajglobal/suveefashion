@@ -1,95 +1,50 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { SITE_URL } from "@/lib/constants";
+import { PUBLIC_PAGES } from "@/lib/page-metadata";
 
 const DEFAULT_OG_IMAGE = `${SITE_URL}/pwa-icon-512.png`;
+const ORGANIZATION = { "@type": "Organization", name: "Suvee Fashion", url: SITE_URL, logo: `${SITE_URL}/favicon.png` };
 
 interface SEOHeadProps {
   title: string;
-  description?: string;
-  ogImage?: string;
-  ogType?: string;
-  canonical?: string;
-  jsonLd?: Record<string, unknown>;
-  noindex?: boolean;
+  description?: string | undefined;
+  ogImage?: string | undefined;
+  ogType?: string | undefined;
+  canonical?: string | undefined;
+  jsonLd?: Record<string, unknown> | undefined;
+  noindex?: boolean | undefined;
 }
 
-export default function SEOHead({
-  title,
-  description,
-  ogImage = DEFAULT_OG_IMAGE,
-  ogType = "website",
-  canonical,
-  jsonLd,
-  noindex = false,
-}: SEOHeadProps) {
+/** Page title, description, canonical, sharing tags and structured data, present in the first response. */
+export default function SEOHead({ title, description, ogImage, ogType = "website", canonical, jsonLd, noindex = false }: SEOHeadProps) {
   const { pathname } = useLocation();
-  const pageCanonical = canonical || `${SITE_URL}${pathname === "/" ? "" : pathname}`;
-  useEffect(() => {
-    // Set title
-    document.title = title;
+  const path = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
+  const page = noindex ? undefined : PUBLIC_PAGES[path];
+  const pageTitle = page?.title ?? title;
+  const pageDescription = page?.description ?? description;
+  const url = canonical || `${SITE_URL}${path === "/" ? "" : path}`;
+  const image = ogImage || DEFAULT_OG_IMAGE;
+  const supplied = (jsonLd?.["@graph"] as Record<string, unknown>[] | undefined) ?? (jsonLd ? [jsonLd] : []);
+  const graph = JSON.stringify({ "@context": "https://schema.org", "@graph": [
+    ...(supplied.some(item => item["@type"] === "Organization") ? [] : [ORGANIZATION]), ...supplied,
+  ] }).replace(/</g, "\\u003c");
 
-    // Helper to set/create meta tags
-    const setMeta = (attr: string, key: string, content: string) => {
-      let el = document.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute(attr, key);
-        document.head.appendChild(el);
-      }
-      el.setAttribute("content", content);
-    };
-
-    if (description) {
-      setMeta("name", "description", description);
-      setMeta("property", "og:description", description);
-      setMeta("name", "twitter:description", description);
-    }
-
-    setMeta("property", "og:title", title);
-    setMeta("property", "og:type", ogType);
-    setMeta("property", "og:url", pageCanonical);
-    setMeta("name", "robots", noindex ? "noindex, follow" : "index, follow");
-    setMeta("property", "og:image", ogImage);
-    setMeta("name", "twitter:card", "summary_large_image");
-    setMeta("name", "twitter:title", title);
-    setMeta("name", "twitter:image", ogImage);
-
-    // Canonical
-    if (pageCanonical) {
-      let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-      if (!link) {
-        link = document.createElement("link");
-        link.setAttribute("rel", "canonical");
-        document.head.appendChild(link);
-      }
-      link.setAttribute("href", pageCanonical);
-    }
-
-    // JSON-LD
-    const existingScript = document.getElementById("seo-jsonld");
-    if (existingScript) existingScript.remove();
-    if (!noindex) {
-      const script = document.createElement("script");
-      script.id = "seo-jsonld";
-      script.type = "application/ld+json";
-      const supplied = (jsonLd?.["@graph"] as Record<string, unknown>[] | undefined) || (jsonLd ? [jsonLd] : []);
-      const organization = { "@type": "Organization", name: "Suvee Fashion", url: SITE_URL, logo: `${SITE_URL}/favicon.png` };
-      script.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [
-        ...(!supplied.some(item => item["@type"] === "Organization") ? [organization] : []), ...supplied,
-      ] });
-      document.head.appendChild(script);
-    }
-
-    return () => {
-      const jsonLdScript = document.getElementById("seo-jsonld");
-      if (jsonLdScript) jsonLdScript.remove();
-      // Reset og:image to default on unmount so stale per-page images
-      // don't leak into the next route's social previews.
-      const ogImg = document.querySelector('meta[property="og:image"]') as HTMLMetaElement | null;
-      if (ogImg) ogImg.setAttribute("content", DEFAULT_OG_IMAGE);
-    };
-  }, [title, description, ogImage, ogType, pageCanonical, jsonLd, noindex]);
-
-  return null;
+  return (
+    <>
+      <title>{pageTitle}</title>
+      {pageDescription && <meta name="description" content={pageDescription} />}
+      <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+      {!noindex && <link rel="canonical" href={url} />}
+      {!noindex && <meta property="og:url" content={url} />}
+      <meta property="og:title" content={pageTitle} />
+      {pageDescription && <meta property="og:description" content={pageDescription} />}
+      <meta property="og:type" content={ogType} />
+      <meta property="og:image" content={image} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={pageTitle} />
+      {pageDescription && <meta name="twitter:description" content={pageDescription} />}
+      <meta name="twitter:image" content={image} />
+      {!noindex && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph }} />}
+    </>
+  );
 }

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Phone, Mail, MapPin, Instagram } from "lucide-react";
 import logo from "@/assets/logo-final.png";

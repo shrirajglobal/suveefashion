@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -84,17 +84,17 @@ export default function Admin() {
 
         <Tabs defaultValue={isAdmin ? "buyers" : subAdminDefaultTab} className="mt-8">
           <TabsList className="flex w-full overflow-x-auto scrollbar-hide h-auto p-1">
-            {isAdmin && <TabsTrigger value="buyers" className="flex-shrink-0 px-2 sm:px-3"><Users className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Buyers</span></TabsTrigger>}
-            {isAdmin && <TabsTrigger value="leads" className="flex-shrink-0 px-2 sm:px-3"><Contact className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Leads</span></TabsTrigger>}
-            <TabsTrigger value="categories" className="flex-shrink-0 px-2 sm:px-3"><FolderOpen className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Categories</span></TabsTrigger>
-            <TabsTrigger value="products" className="flex-shrink-0 px-2 sm:px-3"><Package className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Products</span></TabsTrigger>
-            {isAdmin && <TabsTrigger value="banners" className="flex-shrink-0 px-2 sm:px-3"><Image className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Banners</span></TabsTrigger>}
-            <TabsTrigger value="catalogue" className="flex-shrink-0 px-2 sm:px-3"><FileDown className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Catalogue</span></TabsTrigger>
-            {isAdmin && <TabsTrigger value="orders" className="flex-shrink-0 px-2 sm:px-3"><ShoppingCart className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Orders</span></TabsTrigger>}
-            {isAdmin && <TabsTrigger value="inquiries" className="flex-shrink-0 px-2 sm:px-3"><MessageSquare className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Inquiries</span></TabsTrigger>}
-            {isAdmin && <TabsTrigger value="insights" className="flex-shrink-0 px-2 sm:px-3"><Brain className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Insights</span></TabsTrigger>}
-            {isAdmin && <TabsTrigger value="analytics" className="flex-shrink-0 px-2 sm:px-3"><BarChart3 className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Analytics</span></TabsTrigger>}
-            {isAdmin && <TabsTrigger value="subadmins" className="flex-shrink-0 px-2 sm:px-3"><ShieldCheck className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Sub-Admins</span></TabsTrigger>}
+            {isAdmin && <TabsTrigger value="buyers" className="shrink-0 px-2 sm:px-3"><Users className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Buyers</span></TabsTrigger>}
+            {isAdmin && <TabsTrigger value="leads" className="shrink-0 px-2 sm:px-3"><Contact className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Leads</span></TabsTrigger>}
+            <TabsTrigger value="categories" className="shrink-0 px-2 sm:px-3"><FolderOpen className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Categories</span></TabsTrigger>
+            <TabsTrigger value="products" className="shrink-0 px-2 sm:px-3"><Package className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Products</span></TabsTrigger>
+            {isAdmin && <TabsTrigger value="banners" className="shrink-0 px-2 sm:px-3"><Image className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Banners</span></TabsTrigger>}
+            <TabsTrigger value="catalogue" className="shrink-0 px-2 sm:px-3"><FileDown className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Catalogue</span></TabsTrigger>
+            {isAdmin && <TabsTrigger value="orders" className="shrink-0 px-2 sm:px-3"><ShoppingCart className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Orders</span></TabsTrigger>}
+            {isAdmin && <TabsTrigger value="inquiries" className="shrink-0 px-2 sm:px-3"><MessageSquare className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Inquiries</span></TabsTrigger>}
+            {isAdmin && <TabsTrigger value="insights" className="shrink-0 px-2 sm:px-3"><Brain className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Insights</span></TabsTrigger>}
+            {isAdmin && <TabsTrigger value="analytics" className="shrink-0 px-2 sm:px-3"><BarChart3 className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Analytics</span></TabsTrigger>}
+            {isAdmin && <TabsTrigger value="subadmins" className="shrink-0 px-2 sm:px-3"><ShieldCheck className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Sub-Admins</span></TabsTrigger>}
           </TabsList>
 
           {isAdmin && <TabsContent value="buyers"><AdminBuyers onUpdate={fetchStats} /></TabsContent>}

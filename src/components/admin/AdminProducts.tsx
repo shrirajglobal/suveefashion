@@ -194,7 +194,9 @@ export default function AdminProducts({ onUpdate }: { onUpdate: () => void }) {
     const products: any[] = [];
 
     for (let i = 0; i < bulkImages.length; i++) {
-      const url = await uploadImage(bulkImages[i]);
+      const image = bulkImages[i];
+      if (!image) continue;
+      const url = await uploadImage(image);
       if (!url) { setBulkUploading(false); return; }
       products.push({
         name: bulkImages.length === 1 ? form.name : `${form.name} - ${i + 1}`,

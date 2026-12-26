@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { Search, Calendar, Tag, Share2, MessageCircle, Copy, Check } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import SEOHead from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/constants";
-import { preloadedContent } from "@/lib/search-bootstrap";
 import { correctBusinessText } from "@/lib/public-catalogue";
 import { format } from "date-fns";
 
@@ -40,27 +39,12 @@ const CATEGORIES = [
   { value: "starting-business", label: "Starting Out", labelHi: "शुरुआत", labelBn: "শুরু করা" },
 ];
 
-export default function Blog() {
+export default function Blog({ posts }: { posts: BlogPost[] }) {
   const { language } = useLanguage();
-  const [posts, setPosts] = useState<BlogPost[]>(() => preloadedContent()?.posts as unknown as BlogPost[] || []);
-  const [loading, setLoading] = useState(!preloadedContent()?.posts.length);
+  const loading = false;
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchPosts = async () => {
-      setLoading(!preloadedContent()?.posts.length);
-      const { data } = await supabase
-        .from("blog_posts")
-        .select("id, title, title_hi, title_bn, slug, excerpt, excerpt_hi, excerpt_bn, cover_image_url, category, published_at, keywords")
-        .eq("status", "published")
-        .order("published_at", { ascending: false });
-      setPosts((data || []).map(p => Object.fromEntries(Object.entries(p).map(([key,value]) => [key, typeof value === "string" ? correctBusinessText(value) : value]))) as unknown as BlogPost[]);
-      setLoading(false);
-    };
-    fetchPosts();
-  }, []);
 
   const getTitle = (p: BlogPost) =>
     language === "hi" ? (p.title_hi || p.title) : language === "bn" ? (p.title_bn || p.title) : p.title;

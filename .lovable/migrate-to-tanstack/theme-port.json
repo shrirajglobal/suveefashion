@@ -1,0 +1,23 @@
+{"customizations": [
+  {"token": "--gold", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--gold-light", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--cream", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--cream-dark", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--maroon", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--maroon-light", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--pink-soft", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--pink-accent", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "shadcn palette (--background .. --sidebar-ring, light and dark)", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "--radius 0.75rem", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "font-display", "source": "tailwind.config.ts", "reappliedIn": "src/styles.css"},
+  {"token": "font-body", "source": "tailwind.config.ts", "reappliedIn": "src/styles.css"},
+  {"token": "container", "source": "tailwind.config.ts", "reappliedIn": "src/styles.css"},
+  {"token": "animate-fade-in", "source": "tailwind.config.ts", "reappliedIn": "src/styles.css"},
+  {"token": "animate-slide-in-right", "source": "tailwind.config.ts", "reappliedIn": "src/styles.css"},
+  {"token": "animate-shimmer", "source": "tailwind.config.ts", "reappliedIn": "src/styles.css"},
+  {"token": "gradient-gold", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "gradient-maroon", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "text-gradient-gold", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "scrollbar-hide", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "Google Fonts import (Playfair Display, Poppins, Noto Sans Bengali, Noto Sans Devanagari)", "source": "src/index.css", "reappliedIn": "src/routes/__root.tsx"}
+]}

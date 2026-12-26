@@ -48,7 +48,7 @@ const sections = [
     icon: Package,
     title: "MOQ & Pricing",
     content:
-      "The minimum order quantity (MOQ) is 1 set per design. A set typically contains usually 3 or 4 pieces across different sizes. This low MOQ policy allows small retailers and first-time buyers to test products without committing to large inventory. Wholesale prices range from ₹96 to ₹1,499 per piece, depending on the fabric type, embroidery work, and design complexity. Pricing is fixed per catalogue and does not vary by order volume.",
+      "The minimum order quantity (MOQ) is 1 set per design. A set usually contains 3 or 4 pieces across different sizes. This low MOQ policy allows small retailers and first-time buyers to test products without committing to large inventory. Wholesale prices range from ₹96 to ₹1,499 per piece, depending on the fabric type, embroidery work, and design complexity. Pricing is fixed per catalogue and does not vary by order volume.",
   },
   {
     icon: Star,

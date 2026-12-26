@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Users, Palette, Clock, Truck, Star, Quote, Sparkles, ShieldCheck, Phone, CheckCircle, Play, MessageCircle, ChevronLeft, ChevronRight, Calendar, Package } from "lucide-react";
@@ -11,7 +11,9 @@ import factoryImage from "@/assets/factory.jpg";
 import SEOHead from "@/components/SEOHead";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
 import { SITE_URL } from "@/lib/constants";
-import { preloadedContent } from "@/lib/search-bootstrap";
+import { fetchListedCategories, type PostSummary } from "@/lib/public-content";
+import { youtubeFeed } from "@/lib/youtubeFeed.functions";
+import type { PublicCategory, PublicProduct } from "@/lib/public-catalogue";
 import { categoryPath, isPublicCategory, productPath, visibleProducts } from "@/lib/public-catalogue";
 import { useAuth } from "@/contexts/AuthContext";
 import useEmblaCarousel from "embla-carousel-react";
@@ -98,15 +100,17 @@ interface NewArrivalProduct {
   pcs_per_set: number;
 }
 
-export default function Index() {
+interface HomeContent { categories: PublicCategory[]; newArrivals: PublicProduct[]; posts: PostSummary[] }
+
+export default function Index({ initial }: { initial: HomeContent }) {
   const { t, language } = useLanguage();
   const { user, buyerStatus } = useAuth();
   const [youtubeVideos, setYoutubeVideos] = useState<YouTubeVideo[]>([]);
-  const [blogPosts, setBlogPosts] = useState<BlogPostPreview[]>(() => preloadedContent()?.posts as unknown as BlogPostPreview[] || []);
+  const [blogPosts, setBlogPosts] = useState<BlogPostPreview[]>(() => initial.posts as BlogPostPreview[]);
   const [heroSlides, setHeroSlides] = useState<string[]>([]);
   const [heroLoading, setHeroLoading] = useState(true);
-  const [dbCategories, setDbCategories] = useState<Category[]>(() => preloadedContent()?.categories as Category[] || []);
-  const [newArrivals, setNewArrivals] = useState<NewArrivalProduct[]>(() => (preloadedContent()?.products.filter(p => p.is_new_arrival).slice(0, 8).map(p => ({...p, wsp: null})) || []) as NewArrivalProduct[]);
+  const [dbCategories, setDbCategories] = useState<Category[]>(() => initial.categories as unknown as Category[]);
+  const [newArrivals, setNewArrivals] = useState<NewArrivalProduct[]>(() => initial.newArrivals.map(p => ({ ...p, wsp: null })) as unknown as NewArrivalProduct[]);
   const [ytEmblaRef] = useEmblaCarousel({ loop: false, align: "start", slidesToScroll: 1 });
   const [heroEmblaRef, heroApi] = useEmblaCarousel({ loop: true }, [Autoplay({ delay: 5000, stopOnInteraction: false })]);
   const [catEmblaRef, catApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 2 });
@@ -129,15 +133,10 @@ export default function Index() {
   }, []);
 
   useEffect(() => {
-    supabase
-      .from("categories")
-      .select("*")
-      .order("display_order", { ascending: true })
-      .then(({ data }) => {
-        if (data && data.length > 0) {
-          setDbCategories((data as Category[]).filter(isPublicCategory));
-        }
-      });
+    // Categories without products stay hidden and return on their own once products are added.
+    fetchListedCategories()
+      .then((data) => setDbCategories(data as unknown as Category[]))
+      .catch((err) => console.error("Failed to load categories:", err));
   }, []);
 
   useEffect(() => {
@@ -176,8 +175,8 @@ export default function Index() {
   useEffect(() => {
     const fetchVideos = async () => {
       try {
-        const { data, error } = await supabase.functions.invoke("youtube-feed");
-        if (!error && data?.videos?.length) {
+        const data = await youtubeFeed();
+        if (data.videos.length) {
           setYoutubeVideos(data.videos);
         }
       } catch {}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { MessageCircle, Package, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/constants";
-import { preloadedContent } from "@/lib/search-bootstrap";
+import type { PublicProduct } from "@/lib/public-catalogue";
 import { productPath, productSchema, visibleProducts } from "@/lib/public-catalogue";
 
 interface ArrivalOverride {
@@ -103,10 +103,10 @@ export function NewArrivalCard({ product, user, buyerStatus }: { product: Merged
   );
 }
 
-export default function NewArrivals() {
+export default function NewArrivals({ initial }: { initial: { products: PublicProduct[] } }) {
   const { user, buyerStatus } = useAuth();
-  const [products, setProducts] = useState<MergedProduct[]>(() => mergeProducts((preloadedContent()?.products.filter(p => p.is_new_arrival).map(p => ({...p, wsp: null})) || []) as Product[], []));
-  const [loading, setLoading] = useState(!preloadedContent()?.products.length);
+  const [products, setProducts] = useState<MergedProduct[]>(() => mergeProducts(initial.products.map(p => ({ ...p, wsp: null })) as unknown as Product[], []));
+  const [loading, setLoading] = useState(!initial.products.length);
 
   useEffect(() => {
     async function load() {

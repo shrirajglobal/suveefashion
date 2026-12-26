@@ -47,6 +47,7 @@ export default function AdminBanners() {
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+      if (!file) continue;
       const fileExt = file.name.split(".").pop();
       const fileName = `banner-${Date.now()}-${i}.${fileExt}`;
 
@@ -99,7 +100,7 @@ export default function AdminBanners() {
     const urlParts = banner.image_url.split("/");
     const fileName = urlParts[urlParts.length - 1];
 
-    await supabase.storage.from("hero-banners").remove([fileName]);
+    if (fileName) await supabase.storage.from("hero-banners").remove([fileName]);
     const { error } = await supabase.from("hero_banners").delete().eq("id", banner.id);
     if (error) {
       toast.error("Failed to delete banner");
@@ -115,12 +116,15 @@ export default function AdminBanners() {
     const swapIdx = direction === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= banners.length) return;
 
-    const currentOrder = banners[idx].display_order;
-    const swapOrder = banners[swapIdx].display_order;
+    const current = banners[idx];
+    const swap = banners[swapIdx];
+    if (!current || !swap) return;
+    const currentOrder = current.display_order;
+    const swapOrder = swap.display_order;
 
     await Promise.all([
-      supabase.from("hero_banners").update({ display_order: swapOrder }).eq("id", banners[idx].id),
-      supabase.from("hero_banners").update({ display_order: currentOrder }).eq("id", banners[swapIdx].id),
+      supabase.from("hero_banners").update({ display_order: swapOrder }).eq("id", current.id),
+      supabase.from("hero_banners").update({ display_order: currentOrder }).eq("id", swap.id),
     ]);
 
     fetchBanners();

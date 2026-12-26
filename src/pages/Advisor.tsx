@@ -288,7 +288,7 @@ export default function Advisor() {
                 </div>
                 <div
                   lang={language === "bn" ? "bn" : language === "hi" ? "hi" : undefined}
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${msg.role === "user" ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-card text-card-foreground shadow-sm rounded-tl-sm"}`}
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${msg.role === "user" ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-card text-card-foreground shadow-xs rounded-tl-sm"}`}
                 >
                   <div className="prose prose-sm max-w-none [&_p]:m-0 [&_p]:leading-relaxed [&_ul]:my-1.5 [&_ol]:my-1.5 [&_li]:my-0.5 [&_li]:ml-4 [&_h3]:font-semibold [&_h3]:mt-2 [&_h3]:mb-1 [&_h2]:font-semibold [&_h2]:mt-2 [&_h2]:mb-1 [&_strong]:font-semibold">
                     <ReactMarkdown>{msg.content}</ReactMarkdown>
@@ -311,7 +311,7 @@ export default function Advisor() {
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-sm">
                 🧔
               </div>
-              <div className="rounded-2xl rounded-tl-sm bg-card px-3.5 py-2.5 shadow-sm">
+              <div className="rounded-2xl rounded-tl-sm bg-card px-3.5 py-2.5 shadow-xs">
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">{t("advisor.loading")}</span>
                   <div className="flex gap-1">
@@ -331,7 +331,7 @@ export default function Advisor() {
                 <button
                   key={chip}
                   onClick={() => handleSend(chip)}
-                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:border-accent"
+                  className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-accent hover:border-accent"
                 >
                   {chip}
                 </button>

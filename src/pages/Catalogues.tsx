@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Search, Package, ShoppingCart, Eye, Layers, X, Share2, MessageCircle, ChevronUp, Filter, SlidersHorizontal, ArrowUpDown, Minus, Plus } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,7 +16,7 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { SITE_URL } from "@/lib/constants";
-import { preloadedContent } from "@/lib/search-bootstrap";
+import { listedCategories, type PublicCategory, type PublicProduct } from "@/lib/public-catalogue";
 import { categoryPath, isPublicCategory, productPath, visibleProducts } from "@/lib/public-catalogue";
 
 interface Category {
@@ -108,7 +108,7 @@ function ColourDots({ colours }: { colours: string[] | null }) {
   return (
     <div className="flex flex-wrap gap-1 mt-1.5">
       {colours.slice(0, 6).map((c, i) => (
-        <span key={i} className="h-4 w-4 rounded-full border border-border shadow-sm" style={{ backgroundColor: c }} title={c} />
+        <span key={i} className="h-4 w-4 rounded-full border border-border shadow-xs" style={{ backgroundColor: c }} title={c} />
       ))}
       {colours.length > 6 && <span className="text-[10px] text-muted-foreground">+{colours.length - 6}</span>}
     </div>
@@ -157,7 +157,7 @@ function ProductCard({
   const { user } = useAuth();
   return (
     <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-      <Card className="group overflow-hidden border-border shadow-sm hover:shadow-md transition-shadow">
+      <Card className="group overflow-hidden border-border shadow-xs hover:shadow-md transition-shadow">
         <div className="relative aspect-[3/4] overflow-hidden bg-muted">
           {product.image_url ? (
             <img src={product.image_url} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" loading="lazy" />
@@ -290,7 +290,7 @@ function ProductDetailDialog({
               <p className="mb-1.5 text-xs font-semibold text-foreground">Available Colours</p>
               <div className="flex flex-wrap gap-1.5">
                 {product.available_colours.map((c, i) => (
-                  <span key={i} className="h-7 w-7 rounded-full border border-border shadow-sm" style={{ backgroundColor: c }} title={c} />
+                  <span key={i} className="h-7 w-7 rounded-full border border-border shadow-xs" style={{ backgroundColor: c }} title={c} />
                 ))}
               </div>
             </div>
@@ -318,7 +318,7 @@ function ProductDetailDialog({
               <div className="space-y-1.5">
                 {product.available_sizes!.map(size => (
                   <div key={size} className="flex items-center gap-3 rounded-lg border border-border p-2">
-                    <Badge variant={sizeQuantities[size] > 0 ? "default" : "outline"} className="min-w-[40px] justify-center text-xs">{size}</Badge>
+                    <Badge variant={(sizeQuantities[size] ?? 0) > 0 ? "default" : "outline"} className="min-w-[40px] justify-center text-xs">{size}</Badge>
                     <div className="flex items-center gap-1">
                       <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => updateSizeQty(size, -1)} disabled={!sizeQuantities[size]}>
                         <Minus className="h-3 w-3" />
@@ -329,7 +329,7 @@ function ProductDetailDialog({
                       </Button>
                     </div>
                     <span className="text-[10px] text-muted-foreground ml-auto font-body">
-                      {sizeQuantities[size] > 0 ? `${sizeQuantities[size]} set${sizeQuantities[size] > 1 ? "s" : ""} = ${sizeQuantities[size] * step} pcs` : "—"}
+                      {(sizeQuantities[size] ?? 0) > 0 ? `${sizeQuantities[size] ?? 0} set${(sizeQuantities[size] ?? 0) > 1 ? "s" : ""} = ${(sizeQuantities[size] ?? 0) * step} pcs` : "—"}
                     </span>
                   </div>
                 ))}
@@ -431,14 +431,14 @@ function FilterContent({
 }
 
 // ─── Main Page ───
-export default function Catalogues() {
+export default function Catalogues({ initial }: { initial: { categories: PublicCategory[]; products: PublicProduct[] } }) {
   const { t, language } = useLanguage();
   const { user, buyerStatus, discountPercent, businessName } = useAuth();
   const isApproved = !!(user && buyerStatus === "approved");
 
-  const [categories, setCategories] = useState<Category[]>(() => preloadedContent()?.categories as Category[] || []);
-  const [products, setProducts] = useState<Product[]>(() => (preloadedContent()?.products.map(p => ({...p, wsp: null})) || []) as Product[]);
-  const [loading, setLoading] = useState(!preloadedContent()?.products.length);
+  const [categories, setCategories] = useState<Category[]>(() => initial.categories as unknown as Category[]);
+  const [products, setProducts] = useState<Product[]>(() => initial.products.map(p => ({ ...p, wsp: null })) as unknown as Product[]);
+  const [loading, setLoading] = useState(!initial.products.length);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -471,8 +471,9 @@ export default function Catalogues() {
         ]);
         if (catRes.error) throw catRes.error;
         if (prodRes.error) throw prodRes.error;
-        setCategories((catRes.data ?? []).filter(isPublicCategory));
         const prods = (prodRes.data ?? []).map((p: any) => ({ ...p, wsp: p.wsp ?? null })) as Product[];
+        // Categories without products stay out of the filters until products are added.
+        setCategories(listedCategories(catRes.data ?? [], visibleProducts(prods, catRes.data ?? [])));
         setProducts(visibleProducts(prods, catRes.data ?? []) as Product[]);
 
         // Compute max price (only meaningful when wsp is present)

@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "@/lib/router-compat";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const HIDDEN_PATHS = ["/advisor", "/cart", "/admin", "/login", "/register", "/dashboard"];

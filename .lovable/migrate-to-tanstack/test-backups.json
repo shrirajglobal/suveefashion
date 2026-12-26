@@ -1,0 +1,9 @@
+{
+  "files": [
+    "ProductDetail.test.tsx",
+    "example.test.ts",
+    "public-catalogue.test.ts",
+    "search-output.test.ts",
+    "setup.ts"
+  ]
+}

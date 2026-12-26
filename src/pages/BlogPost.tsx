@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Tag, MessageCircle, Copy, Check, Share2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -10,8 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import SEOHead from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/constants";
-import { preloadedContent } from "@/lib/search-bootstrap";
-import { correctBusinessText, breadcrumbs } from "@/lib/public-catalogue";
+import { breadcrumbs, stripLeadingTitle } from "@/lib/public-catalogue";
 import { format } from "date-fns";
 
 interface FullPost {
@@ -48,65 +47,13 @@ interface RelatedPost {
   published_at: string | null;
 }
 
-export default function BlogPost() {
-  const { slug } = useParams<{ slug: string }>();
+export default function BlogPost({ post, related }: { post: FullPost; related: RelatedPost[] }) {
   const { language } = useLanguage();
-  const [post, setPost] = useState<FullPost | null>(() => preloadedContent()?.posts.find(p => p.slug === slug && p.content) as unknown as FullPost || null);
-  const [related, setRelated] = useState<RelatedPost[]>([]);
-  const [loading, setLoading] = useState(!post);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    if (!slug) return;
-    const fetchPost = async () => {
-      setLoading(!preloadedContent()?.posts.some(p => p.slug === slug && p.content));
-      const { data } = await supabase
-        .from("blog_posts")
-        .select("*")
-        .eq("slug", slug)
-        .eq("status", "published")
-        .single();
-      setPost(data ? Object.fromEntries(Object.entries(data).map(([key, value]) => [key, typeof value === "string" ? correctBusinessText(value) : value])) as unknown as FullPost : null);
-      setLoading(false);
-
-      // Fetch related posts
-      if (data?.category) {
-        const { data: relatedData } = await supabase
-          .from("blog_posts")
-          .select("id, title, title_hi, title_bn, slug, excerpt, excerpt_hi, excerpt_bn, cover_image_url, published_at")
-          .eq("status", "published")
-          .eq("category", data.category)
-          .neq("id", data.id)
-          .order("published_at", { ascending: false })
-          .limit(3);
-        setRelated((relatedData as RelatedPost[]) || []);
-      }
-    };
-    fetchPost();
-    window.scrollTo(0, 0);
-  }, [slug]);
-
-  if (loading) {
-    return (
-      <div className="container py-20 text-center">
-        <div className="mx-auto h-8 w-48 animate-pulse rounded bg-muted" />
-        <div className="mx-auto mt-4 h-4 w-96 animate-pulse rounded bg-muted" />
-      </div>
-    );
-  }
-
-  if (!post) {
-    return (
-      <div className="container py-20 text-center">
-        <SEOHead title="Post not found | Suvee Fashion" description="This article is not available. Browse the latest Suvee Fashion blog posts." noindex />
-        <h1 className="text-2xl font-bold text-foreground">Post not found</h1>
-        <Button asChild className="mt-4"><Link to="/blog">← Back to Blog</Link></Button>
-      </div>
-    );
-  }
-
   const title = language === "hi" ? (post.title_hi || post.title) : language === "bn" ? (post.title_bn || post.title) : post.title;
-  const content = language === "hi" ? (post.content_hi || post.content) : language === "bn" ? (post.content_bn || post.content) : post.content;
+  // The page heading is the only H1: a repeated title at the top of the article is dropped.
+  const content = stripLeadingTitle(language === "hi" ? (post.content_hi || post.content) : language === "bn" ? (post.content_bn || post.content) : post.content);
   const excerpt = language === "hi" ? (post.excerpt_hi || post.excerpt) : language === "bn" ? (post.excerpt_bn || post.excerpt) : post.excerpt;
 
   const postUrl = `${SITE_URL}/blog/${post.slug}`;
@@ -201,7 +148,7 @@ export default function BlogPost() {
         {/* Content */}
         <div className="container max-w-3xl">
           <div className="mt-8 max-w-none [&_h1]:font-display [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-foreground [&_h1]:mt-10 [&_h1]:mb-4 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-foreground [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:border-l-4 [&_h2]:border-secondary [&_h2]:pl-3 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-foreground [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-muted-foreground [&_p]:leading-[1.8] [&_p]:mb-4 [&_p]:text-[15px] [&_strong]:text-foreground [&_strong]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_ul]:my-4 [&_ul]:space-y-2 [&_ol]:my-4 [&_ol]:space-y-2 [&_li]:text-muted-foreground [&_li]:text-[15px] [&_li]:leading-[1.7] [&_li]:pl-1 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:border-l-4 [&_blockquote]:border-secondary/50 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_blockquote]:my-6 [&_hr]:my-8 [&_hr]:border-border [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm [&_code]:text-foreground">
-            <ReactMarkdown>{content}</ReactMarkdown>
+            <ReactMarkdown components={{ h1: ({ children }) => <h2>{children}</h2> }}>{content}</ReactMarkdown>
           </div>
 
           {/* Share & Keywords */}
@@ -258,7 +205,7 @@ export default function BlogPost() {
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 {related.map((rp) => (
                   <Link key={rp.id} to={`/blog/${rp.slug}`}>
-                    <Card className="h-full overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow">
+                    <Card className="h-full overflow-hidden border-0 shadow-xs hover:shadow-md transition-shadow">
                       <div className="aspect-[16/10] overflow-hidden bg-muted">
                         {rp.cover_image_url ? (
                           <img src={rp.cover_image_url} alt={getRelTitle(rp)} className="h-full w-full object-cover" loading="lazy" />

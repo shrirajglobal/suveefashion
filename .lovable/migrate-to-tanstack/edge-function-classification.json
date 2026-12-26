@@ -1,0 +1,10 @@
+{"functions": [
+  {"name": "youtube-feed", "classification": "internal-only", "signal": "called from src/pages/Index.tsx; no secrets or auth", "outcome": "migrated"},
+  {"name": "generate-blog-post", "classification": "cron target", "signal": "net.http_post from cron job generate-blog-tue-thu-sat (created in the database, now paused)", "outcome": "left"},
+  {"name": "register-buyer", "classification": "internal-only", "signal": "called from src/pages/Register.tsx; left because the owner asked for registration to stay unchanged", "outcome": "left"},
+  {"name": "manage-sub-admin", "classification": "internal-only", "signal": "called from src/components/admin/AdminSubAdmins.tsx; not translated this turn", "outcome": "left"},
+  {"name": "generate-invoice", "classification": "internal-only", "signal": "called from src/pages/Dashboard.tsx; not translated this turn", "outcome": "left"},
+  {"name": "generate-catalogue-pdf", "classification": "internal-only", "signal": "called from src/components/admin/AdminCatalogueDownload.tsx; not translated this turn", "outcome": "left"},
+  {"name": "business-advisor", "classification": "internal-only", "signal": "raw fetch from src/pages/Advisor.tsx; streaming response; not translated this turn", "outcome": "left"},
+  {"name": "extract-chat-insights", "classification": "internal-only", "signal": "raw fetch from src/pages/Advisor.tsx; not translated this turn", "outcome": "left"}
+]}
