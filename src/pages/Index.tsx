@@ -11,26 +11,16 @@ import factoryImage from "@/assets/factory.jpg";
 import SEOHead from "@/components/SEOHead";
 import LeadCaptureForm from "@/components/LeadCaptureForm";
 import { SITE_URL } from "@/lib/constants";
+import { preloadedContent } from "@/lib/search-bootstrap";
+import { categoryPath, isPublicCategory, productPath, visibleProducts } from "@/lib/public-catalogue";
 import { useAuth } from "@/contexts/AuthContext";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 
 const testimonials = [
-  {
-    name: "Rajesh Kumar",
-    city: "Delhi",
-    text: { en: "Suvee Fashion has been our trusted supplier for 5 years. Their quality and consistency is unmatched.", hi: "सुवी फैशन 5 साल से हमारा भरोसेमंद सप्लायर है। उनकी क्वालिटी और कंसिस्टेंसी बेजोड़ है।", bn: "সুভি ফ্যাশন ৫ বছর ধরে আমাদের বিশ্বস্ত সরবরাহকারী। তাদের গুণমান এবং ধারাবাহিকতা অতুলনীয়।" },
-  },
-  {
-    name: "Priya Sharma",
-    city: "Mumbai",
-    text: { en: "The festive collections always sell out quickly. My customers love the embroidery work.", hi: "फेस्टिव कलेक्शन हमेशा जल्दी बिक जाते हैं। मेरे कस्टमर्स एम्ब्रॉयडरी वर्क पसंद करते हैं।", bn: "উৎসবের কালেকশন সবসময় দ্রুত বিক্রি হয়। আমার গ্রাহকরা এমব্রয়ডারি কাজ পছন্দ করেন।" },
-  },
-  {
-    name: "Amit Ghosh",
-    city: "Kolkata",
-    text: { en: "Best wholesale rates in the market with genuine quality. Delivery is always on time.", hi: "बाजार में बेस्ट होलसेल रेट्स और असली क्वालिटी। डिलीवरी हमेशा समय पर होती है।", bn: "বাজারে সেরা পাইকারি দাম এবং আসল গুণমান। ডেলিভারি সবসময় সময়মতো হয়।" },
-  },
+  { name: "Biplab Das", text: "Fabric quality is impressive, finishing is excellent, and the pricing is also reasonable." },
+  { name: "Suchismita Nath", text: "Nice collection, very affordable price" },
+  { name: "Raj Kumar", text: "Highly recommended, I recently open a new shop on 20th Feb 2026" },
 ];
 
 interface Category {
@@ -112,11 +102,11 @@ export default function Index() {
   const { t, language } = useLanguage();
   const { user, buyerStatus } = useAuth();
   const [youtubeVideos, setYoutubeVideos] = useState<YouTubeVideo[]>([]);
-  const [blogPosts, setBlogPosts] = useState<BlogPostPreview[]>([]);
+  const [blogPosts, setBlogPosts] = useState<BlogPostPreview[]>(() => preloadedContent()?.posts as unknown as BlogPostPreview[] || []);
   const [heroSlides, setHeroSlides] = useState<string[]>([]);
   const [heroLoading, setHeroLoading] = useState(true);
-  const [dbCategories, setDbCategories] = useState<Category[]>([]);
-  const [newArrivals, setNewArrivals] = useState<NewArrivalProduct[]>([]);
+  const [dbCategories, setDbCategories] = useState<Category[]>(() => preloadedContent()?.categories as Category[] || []);
+  const [newArrivals, setNewArrivals] = useState<NewArrivalProduct[]>(() => (preloadedContent()?.products.filter(p => p.is_new_arrival).slice(0, 8).map(p => ({...p, wsp: null})) || []) as NewArrivalProduct[]);
   const [ytEmblaRef] = useEmblaCarousel({ loop: false, align: "start", slidesToScroll: 1 });
   const [heroEmblaRef, heroApi] = useEmblaCarousel({ loop: true }, [Autoplay({ delay: 5000, stopOnInteraction: false })]);
   const [catEmblaRef, catApi] = useEmblaCarousel({ loop: true, align: "start", slidesToScroll: 2 });
@@ -145,7 +135,7 @@ export default function Index() {
       .order("display_order", { ascending: true })
       .then(({ data }) => {
         if (data && data.length > 0) {
-          setDbCategories(data as Category[]);
+          setDbCategories((data as Category[]).filter(isPublicCategory));
         }
       });
   }, []);
@@ -153,17 +143,14 @@ export default function Index() {
   useEffect(() => {
     // `wsp` is only granted to authenticated users; omit it for guests.
     const cols = user
-      ? "id, name, fabric, image_url, wsp, pcs_per_set"
-      : "id, name, fabric, image_url, pcs_per_set";
-    supabase
-      .from("products")
-      .select(cols)
-      .eq("is_new_arrival", true)
-      .order("created_at", { ascending: false })
-      .limit(8)
-      .then(({ data }) => {
-        if (data) setNewArrivals(data.map((p: any) => ({ ...p, wsp: p.wsp ?? null })) as NewArrivalProduct[]);
-      });
+      ? "id, name, fabric, image_url, wsp, pcs_per_set, sizes, description, category_id"
+      : "id, name, fabric, image_url, pcs_per_set, sizes, description, category_id";
+    Promise.all([
+      supabase.from("products").select(cols).eq("is_new_arrival", true).order("created_at", { ascending: false }).limit(16),
+      supabase.from("categories").select("id,name,slug,image_url"),
+    ]).then(([{data}, {data: categories}]) => {
+      if (data && categories) setNewArrivals(visibleProducts(data as any, categories).slice(0, 8).map((p: any) => ({...p, wsp: p.wsp ?? null})) as NewArrivalProduct[]);
+    });
   }, [user]);
 
   useEffect(() => {
@@ -221,10 +208,10 @@ export default function Index() {
     name: "Suvee Fashion",
     url: SITE_URL,
     logo: `${SITE_URL}/favicon.png`,
-    description: "Premium wholesale kurti manufacturer from Howrah, Kolkata. 850+ designs, pan-India delivery.",
+    description: "Premium wholesale kurti manufacturer from Howrah, Kolkata. 500+ designs, pan-India delivery.",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "20/21 Bhawan Ganguly Lane, 5th Floor",
+      streetAddress: "20/21 Bhagwan Ganguly Lane, 5th Floor, Near M Bazar, Near Howrah Maidan Metro Station",
       addressLocality: "Howrah",
       addressRegion: "West Bengal",
       postalCode: "711101",
@@ -237,7 +224,7 @@ export default function Index() {
     <div className="pb-16 md:pb-0">
       <SEOHead
         title="Suvee Fashion — Premium Wholesale Kurtis from Kolkata"
-        description="Buy wholesale kurtis from Suvee Fashion, Howrah. 850+ designs, pan-India delivery, trusted by 3700+ retailers. Register as buyer for wholesale prices."
+        description="Buy wholesale kurtis from Suvee Fashion, Howrah. 500+ designs, pan-India delivery, trusted by 3700+ retailers. Register as buyer for wholesale prices."
         canonical={SITE_URL}
         jsonLd={orgJsonLd}
       />
@@ -290,7 +277,7 @@ export default function Index() {
 
               {/* Trust badges — compact on mobile */}
               <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-white/60 sm:mt-6 sm:gap-4 sm:text-xs sm:text-white/70">
-                <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3" /> No minimum limit</span>
+                <span className="flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Minimum order: 1 set</span>
                 <span className="flex items-center gap-1"><ShieldCheck className="h-3 w-3" /> GST Invoices</span>
                 <span className="flex items-center gap-1"><Truck className="h-3 w-3" /> Pan-India</span>
               </div>
@@ -351,7 +338,7 @@ export default function Index() {
         <div className="container">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center">
             <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">{t("categories.title")}</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground sm:mt-2">Browse our full digital catalogue with 850+ designs</p>
+            <p className="mt-1.5 text-sm text-muted-foreground sm:mt-2">Browse our full digital catalogue with 500+ designs</p>
           </motion.div>
 
           {dbCategories.length > 0 ? (
@@ -367,7 +354,7 @@ export default function Index() {
                       transition={{ delay: i * 0.05 }}
                       className="min-w-0 flex-[0_0_45%] sm:flex-[0_0_30%] lg:flex-[0_0_23%]"
                     >
-                      <Link to={`/catalogues?category=${cat.slug}`}>
+                      <Link to={categoryPath(cat)}>
                         <Card className="overflow-hidden border-0 shadow-md hover:shadow-lg transition-shadow">
                           <div className="relative aspect-[3/4] sm:aspect-square overflow-hidden bg-muted">
                             {cat.image_url ? (
@@ -441,7 +428,7 @@ export default function Index() {
                       </Badge>
                     </div>
                     <CardContent className="p-2.5 sm:p-4 flex flex-col flex-1 gap-1.5">
-                      <h3 className="font-display text-xs font-semibold text-foreground line-clamp-2 sm:text-sm">{p.name}</h3>
+                      <h3 className="font-display text-xs font-semibold text-foreground line-clamp-2 sm:text-sm"><Link to={productPath(p)}>{p.name}</Link></h3>
                       <div className="flex flex-wrap gap-1">
                         {p.fabric && <Badge variant="outline" className="text-[9px] sm:text-xs font-normal">{p.fabric}</Badge>}
                         <Badge variant="outline" className="text-[9px] sm:text-xs font-normal">
@@ -481,7 +468,7 @@ export default function Index() {
       <section className="py-10 sm:py-16 md:py-24">
         <div className="container">
           <motion.h2 initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center font-display text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
-            {t("testimonials.title")}
+            What buyers say on Google
           </motion.h2>
           <div className="mt-6 flex gap-4 overflow-x-auto pb-2 scrollbar-hide sm:mt-10 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:pb-0">
             {testimonials.map((item, i) => (
@@ -489,17 +476,14 @@ export default function Index() {
                 <Card className="h-full border-0 bg-card shadow-md">
                   <CardContent className="flex h-full flex-col p-4 sm:p-6">
                     <Quote className="mb-2 h-5 w-5 text-secondary sm:mb-3 sm:h-6 sm:w-6" />
-                    <p className="flex-1 text-xs text-muted-foreground leading-relaxed italic sm:text-sm">"{item.text[language]}"</p>
-                    <div className="mt-3 flex items-center gap-0.5 sm:mt-4 sm:gap-1">
-                      {[...Array(5)].map((_, j) => <Star key={j} className="h-3 w-3 fill-secondary text-secondary sm:h-4 sm:w-4" />)}
-                    </div>
+                    <p className="flex-1 text-xs text-muted-foreground leading-relaxed italic sm:text-sm">"{item.text}"</p>
                     <p className="mt-1.5 text-xs font-semibold text-foreground sm:mt-2 sm:text-sm">{item.name}</p>
-                    <p className="text-[10px] text-muted-foreground sm:text-xs">{item.city}</p>
                   </CardContent>
                 </Card>
               </motion.div>
             ))}
           </div>
+          <div className="mt-6 text-center"><Button variant="outline" asChild><a href="https://share.google/eY0h3fuAOBMvPACID" target="_blank" rel="noopener noreferrer">Read all our Google reviews</a></Button></div>
         </div>
       </section>
 
@@ -508,7 +492,7 @@ export default function Index() {
         <div className="container">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-6">
             <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">Get Your Free Catalogue</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">850+ kurti designs delivered to your WhatsApp — instantly</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">500+ kurti designs delivered to your WhatsApp — instantly</p>
           </motion.div>
           <LeadCaptureForm />
         </div>

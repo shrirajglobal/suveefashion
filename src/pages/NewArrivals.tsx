@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/constants";
+import { preloadedContent } from "@/lib/search-bootstrap";
+import { productPath, productSchema, visibleProducts } from "@/lib/public-catalogue";
 
 interface ArrivalOverride {
   productId: string;
@@ -74,7 +76,7 @@ export function NewArrivalCard({ product, user, buyerStatus }: { product: Merged
           </Badge>
         </div>
         <CardContent className="p-3 sm:p-4 flex flex-col flex-1 gap-2">
-          <h3 className="font-display text-sm font-semibold text-foreground line-clamp-2 sm:text-base">{product.name}</h3>
+          <h3 className="font-display text-sm font-semibold text-foreground line-clamp-2 sm:text-base"><Link to={productPath(product)}>{product.name}</Link></h3>
           <div className="flex flex-wrap gap-1.5">
             {product.fabric && (
               <Badge variant="outline" className="text-[10px] sm:text-xs font-normal">{product.fabric}</Badge>
@@ -103,25 +105,26 @@ export function NewArrivalCard({ product, user, buyerStatus }: { product: Merged
 
 export default function NewArrivals() {
   const { user, buyerStatus } = useAuth();
-  const [products, setProducts] = useState<MergedProduct[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<MergedProduct[]>(() => mergeProducts((preloadedContent()?.products.filter(p => p.is_new_arrival).map(p => ({...p, wsp: null})) || []) as Product[], []));
+  const [loading, setLoading] = useState(!preloadedContent()?.products.length);
 
   useEffect(() => {
     async function load() {
       // `wsp` is only granted to authenticated users; omit it for guests.
       const cols = user
-        ? "id, name, fabric, image_url, wsp, pcs_per_set, sizes, description"
-        : "id, name, fabric, image_url, pcs_per_set, sizes, description";
-      const [{ data: dbProducts }, overridesRes] = await Promise.all([
+        ? "id, name, fabric, image_url, wsp, pcs_per_set, sizes, description, category_id"
+        : "id, name, fabric, image_url, pcs_per_set, sizes, description, category_id";
+      const [{ data: dbProducts }, overridesRes, { data: categories }] = await Promise.all([
         supabase
           .from("products")
           .select(cols)
           .eq("is_new_arrival", true)
           .order("created_at", { ascending: false }),
         fetch("/data/arrivals.json").then(r => r.json()).catch(() => [] as ArrivalOverride[]),
+        supabase.from("categories").select("id,name,slug,image_url"),
       ]);
-      if (dbProducts) {
-        const normalized = dbProducts.map((p: any) => ({ ...p, wsp: p.wsp ?? null })) as Product[];
+      if (dbProducts && categories) {
+        const normalized = visibleProducts(dbProducts as any, categories).map((p: any) => ({ ...p, wsp: p.wsp ?? null })) as Product[];
         setProducts(mergeProducts(normalized, overridesRes));
       }
       setLoading(false);
@@ -135,28 +138,15 @@ export default function NewArrivals() {
     itemListElement: products.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: {
-        "@type": "Product",
-        name: p.name,
-        description: p.description || `${p.name} — wholesale kurti from Suvee Wholesale`,
-        brand: { "@type": "Brand", name: "Suvee Wholesale" },
-        image: p.image_url,
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "INR",
-          price: p.wsp || 0,
-          availability: "https://schema.org/InStock",
-          seller: { "@type": "Organization", name: "Suvee Wholesale" },
-        },
-      },
+      item: productSchema({ ...p, category_id: null }),
     })),
   } : undefined;
 
   return (
     <div className="pb-16 md:pb-0">
       <SEOHead
-        title="New Arrivals — Latest Kurti Designs | Suvee Wholesale"
-        description="Explore the latest kurti designs from Suvee Wholesale, Howrah. Cotton, rayon & silk kurtis at wholesale prices. MOQ 1 set. Fast dispatch across India."
+        title="New Arrivals — Latest Kurti Designs | Suvee Fashion"
+        description="Explore the latest kurti designs from Suvee Fashion, Howrah. Cotton, rayon & silk kurtis at wholesale prices. MOQ 1 set. Fast dispatch across India."
         canonical={`${SITE_URL}/new-arrivals`}
         jsonLd={jsonLd}
       />
@@ -203,7 +193,7 @@ export default function NewArrivals() {
       <section className="border-t border-border bg-accent/30 py-10 sm:py-14">
         <div className="container text-center">
           <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">Want the Full Catalogue?</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Message us on WhatsApp and get our complete digital catalogue with 850+ designs.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Message us on WhatsApp and get our complete digital catalogue with 500+ designs.</p>
           <Button size="lg" className="mt-5 bg-green-600 hover:bg-green-700 text-white" asChild>
             <a href="https://wa.me/919831640808?text=Hi%20Suvee%2C%20I%20want%20your%20full%20wholesale%20catalogue" target="_blank" rel="noopener noreferrer">
               <MessageCircle className="h-5 w-5 mr-2" /> Get Full Catalogue on WhatsApp

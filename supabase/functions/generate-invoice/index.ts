@@ -72,7 +72,7 @@ serve(async (req) => {
       order_number: order.order_number,
       seller: {
         name: "Suvee Fashion",
-        address: "20/21 Bhawan Ganguly Lane, 5th Floor, Howrah 711101",
+        address: "20/21 Bhagwan Ganguly Lane, 5th Floor, Near M Bazar, Near Howrah Maidan Metro Station, Howrah 711101",
         state: "West Bengal",
         gstin: "19AHOPL4954B1Z4",
         phone: "+91 98316 40808",

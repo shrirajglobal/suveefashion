@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import SEOHead from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/constants";
+import { preloadedContent } from "@/lib/search-bootstrap";
+import { correctBusinessText } from "@/lib/public-catalogue";
 import { format } from "date-fns";
 
 interface BlogPost {
@@ -40,21 +42,21 @@ const CATEGORIES = [
 
 export default function Blog() {
   const { language } = useLanguage();
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [posts, setPosts] = useState<BlogPost[]>(() => preloadedContent()?.posts as unknown as BlogPost[] || []);
+  const [loading, setLoading] = useState(!preloadedContent()?.posts.length);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchPosts = async () => {
-      setLoading(true);
+      setLoading(!preloadedContent()?.posts.length);
       const { data } = await supabase
         .from("blog_posts")
         .select("id, title, title_hi, title_bn, slug, excerpt, excerpt_hi, excerpt_bn, cover_image_url, category, published_at, keywords")
         .eq("status", "published")
         .order("published_at", { ascending: false });
-      setPosts((data as BlogPost[]) || []);
+      setPosts((data || []).map(p => Object.fromEntries(Object.entries(p).map(([key,value]) => [key, typeof value === "string" ? correctBusinessText(value) : value]))) as unknown as BlogPost[]);
       setLoading(false);
     };
     fetchPosts();

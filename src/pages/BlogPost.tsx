@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import SEOHead from "@/components/SEOHead";
 import { SITE_URL } from "@/lib/constants";
+import { preloadedContent } from "@/lib/search-bootstrap";
+import { correctBusinessText, breadcrumbs } from "@/lib/public-catalogue";
 import { format } from "date-fns";
 
 interface FullPost {
@@ -49,22 +51,22 @@ interface RelatedPost {
 export default function BlogPost() {
   const { slug } = useParams<{ slug: string }>();
   const { language } = useLanguage();
-  const [post, setPost] = useState<FullPost | null>(null);
+  const [post, setPost] = useState<FullPost | null>(() => preloadedContent()?.posts.find(p => p.slug === slug && p.content) as unknown as FullPost || null);
   const [related, setRelated] = useState<RelatedPost[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!post);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
     const fetchPost = async () => {
-      setLoading(true);
+      setLoading(!preloadedContent()?.posts.some(p => p.slug === slug && p.content));
       const { data } = await supabase
         .from("blog_posts")
         .select("*")
         .eq("slug", slug)
         .eq("status", "published")
         .single();
-      setPost(data as FullPost | null);
+      setPost(data ? Object.fromEntries(Object.entries(data).map(([key, value]) => [key, typeof value === "string" ? correctBusinessText(value) : value])) as unknown as FullPost : null);
       setLoading(false);
 
       // Fetch related posts
@@ -96,6 +98,7 @@ export default function BlogPost() {
   if (!post) {
     return (
       <div className="container py-20 text-center">
+        <SEOHead title="Post not found | Suvee Fashion" description="This article is not available. Browse the latest Suvee Fashion blog posts." noindex />
         <h1 className="text-2xl font-bold text-foreground">Post not found</h1>
         <Button asChild className="mt-4"><Link to="/blog">← Back to Blog</Link></Button>
       </div>
@@ -133,7 +136,7 @@ export default function BlogPost() {
     "@type": "BlogPosting",
     headline: post.title,
     description: post.meta_description || post.excerpt,
-    image: post.cover_image_url || `${SITE_URL}/og-default.jpg`,
+    ...(post.cover_image_url ? { image: post.cover_image_url } : {}),
     datePublished: post.published_at,
     author: { "@type": "Organization", name: "Suvee Fashion" },
     publisher: {
@@ -153,7 +156,7 @@ export default function BlogPost() {
         ogImage={post.cover_image_url || undefined}
         ogType="article"
         canonical={postUrl}
-        jsonLd={jsonLd}
+        jsonLd={{ "@context": "https://schema.org", "@graph": [jsonLd, breadcrumbs([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: title, path: `/blog/${post.slug}` }])] }}
       />
 
       <article className="pb-16">
@@ -228,7 +231,7 @@ export default function BlogPost() {
                 {language === "hi" ? "कुर्ती बिजनेस बढ़ाना चाहते हैं?" : language === "bn" ? "কুর্তি ব্যবসা বাড়াতে চান?" : "Ready to Grow Your Kurti Business?"}
               </h3>
               <p className="mx-auto mt-3 max-w-md text-sm text-white/80 sm:text-base">
-                {language === "hi" ? "Suvee Fashion से होलसेल कुर्ती खरीदें — 850+ डिज़ाइन, फैक्ट्री रेट, पूरे भारत में डिलीवरी" : language === "bn" ? "Suvee Fashion থেকে পাইকারি কুর্তি কিনুন — ৮৫০+ ডিজাইন, ফ্যাক্টরি রেট, সারা ভারতে ডেলিভারি" : "Buy wholesale kurtis from Suvee Fashion — 850+ designs, factory rates, pan-India delivery"}
+                {language === "hi" ? "Suvee Fashion से होलसेल कुर्ती खरीदें — 500+ डिज़ाइन, फैक्ट्री रेट, पूरे भारत में डिलीवरी" : language === "bn" ? "Suvee Fashion থেকে পাইকারি কুর্তি কিনুন — ৫০০+ ডিজাইন, ফ্যাক্টরি রেট, সারা ভারতে ডেলিভারি" : "Buy wholesale kurtis from Suvee Fashion — 500+ designs, factory rates, pan-India delivery"}
               </p>
               <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button size="lg" className="gradient-gold text-foreground font-bold hover:opacity-90 w-full sm:w-auto" asChild>
@@ -240,7 +243,7 @@ export default function BlogPost() {
                   </a>
                 </Button>
               </div>
-              <p className="mt-4 text-[10px] text-white/50 sm:text-xs">Free registration • No minimum order • 3700+ retailers trust us</p>
+              <p className="mt-4 text-[10px] text-white/50 sm:text-xs">Free registration • Minimum order: 1 set • 3700+ retailers trust us</p>
             </div>
           </div>
         </div>

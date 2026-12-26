@@ -35,7 +35,7 @@ const audiences = [
 
 const whySuvee = [
   { icon: Factory, title: "In-House Manufacturing", desc: "Complete control over quality, sizing, and production timelines from our Howrah factory." },
-  { icon: Palette, title: "850+ Designs / Season", desc: "Fresh catalogues every season across cotton, rayon, berlin, gadhwal & vetican silk." },
+  { icon: Palette, title: "500+ Designs / Season", desc: "Fresh catalogues every season across cotton, rayon, berlin, gadhwal & vetican silk." },
   { icon: Zap, title: "Fast Dispatch", desc: "Most in-stock orders dispatched within 1–3 business days from Howrah." },
   { icon: MessageCircle, title: "WhatsApp Support", desc: "Order, track, and get catalogue updates directly on WhatsApp — no app needed." },
 ];
@@ -43,35 +43,27 @@ const whySuvee = [
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
   "@type": "LocalBusiness",
-  name: "Suvee Wholesale",
+  name: "Suvee Fashion",
   description: "Kurti wholesale supplier and manufacturer in Kolkata / Howrah, West Bengal. MOQ 1 set per design.",
-  url: "https://suveewholesale.com",
+  url: "https://www.suveewholesale.com",
   telephone: "+919831640808",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "20/21 Bhawan Ganguly Lane, 5th Floor",
+    streetAddress: "20/21 Bhagwan Ganguly Lane, 5th Floor, Near M Bazar, Near Howrah Maidan Metro Station",
     addressLocality: "Howrah",
     addressRegion: "West Bengal",
     postalCode: "711101",
     addressCountry: "IN",
   },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 22.5958,
-    longitude: 88.3119,
-  },
-  openingHours: "Mo-Sa 10:00-19:00",
-  priceRange: "₹96–₹1499",
-  image: "https://suveewholesale.com/og-default.jpg",
 };
 
 export default function KurtiWholesaleKolkata() {
   return (
     <>
       <SEOHead
-        title="Kurti Wholesale Supplier Kolkata – Suvee Wholesale | MOQ 1 Set"
-        description="Suvee Wholesale is a Howrah-based kurti manufacturer supplying wholesale kurtis, kurta sets & co-ords to retailers & boutiques. MOQ 1 set. ₹96–₹1,499/pc."
-        canonical="https://suveewholesale.com/kurti-wholesale-supplier-kolkata"
+        title="Kurti Wholesale Supplier Kolkata – Suvee Fashion | MOQ 1 Set"
+        description="Suvee Fashion is a Howrah-based kurti manufacturer supplying wholesale kurtis, kurta sets & co-ords to retailers & boutiques. MOQ 1 set. ₹96–₹1,499/pc."
+        canonical="https://www.suveewholesale.com/kurti-wholesale-supplier-kolkata"
         jsonLd={localBusinessJsonLd}
       />
 
@@ -80,7 +72,7 @@ export default function KurtiWholesaleKolkata() {
         <section className="bg-primary py-20 md:py-28">
           <div className="container max-w-4xl text-center">
             <h1 className="font-display text-3xl font-bold leading-tight text-primary-foreground md:text-4xl lg:text-5xl">
-              Kurti Wholesale Supplier in Kolkata &amp; West Bengal | Suvee Wholesale
+              Kurti Wholesale Supplier in Kolkata &amp; West Bengal | Suvee Fashion
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-primary-foreground/90 md:text-xl">
               Direct from Manufacturer. No Middleman. MOQ 1 Set.

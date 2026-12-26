@@ -320,7 +320,7 @@ export default function Register() {
 
         {/* Trust badges */}
         <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
-          <span className="rounded-full bg-accent px-3 py-1">✓ 850+ designs</span>
+          <span className="rounded-full bg-accent px-3 py-1">✓ 500+ designs</span>
           <span className="rounded-full bg-accent px-3 py-1">✓ GST invoices</span>
           <span className="rounded-full bg-accent px-3 py-1">✓ Free shipping</span>
           <span className="rounded-full bg-accent px-3 py-1">✓ 3700+ retailers</span>

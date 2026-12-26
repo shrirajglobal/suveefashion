@@ -24,6 +24,9 @@ import KurtiWholesaleKolkata from "./pages/KurtiWholesaleKolkata";
 import NewArrivals from "./pages/NewArrivals";
 import GetCatalogue from "./pages/GetCatalogue";
 import NotFound from "./pages/NotFound";
+import ProductDetail from "./pages/ProductDetail";
+import CategoryDetail from "./pages/CategoryDetail";
+import LegacyCatalogueLink from "./pages/LegacyCatalogueLink";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +44,10 @@ const App = () => (
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/catalogues" element={<Catalogues />} />
+                <Route path="/product/:slug" element={<ProductDetail />} />
+                <Route path="/category/:slug" element={<CategoryDetail />} />
+                <Route path="/products/*" element={<LegacyCatalogueLink />} />
+                <Route path="/s/*" element={<LegacyCatalogueLink />} />
                 <Route path="/advisor" element={<Advisor />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />

@@ -118,9 +118,10 @@ RULES:
 2. Use a warm, conversational Hindi-English mixed tone (like "Arre bhai, yeh tip zaroor try karo!")
 3. Include practical, actionable advice — not vague theory
 4. Use short paragraphs, bullet points, and subheadings for easy reading
-5. Naturally mention Suvee Fashion where relevant (we offer wholesale kurtis, 850+ designs, pan-India delivery)
+5. Naturally mention Suvee Fashion where relevant (we offer wholesale kurtis, 500+ designs, pan-India delivery)
 6. Include a strong call-to-action at the end (register as buyer or WhatsApp us on +91-9831640808). ALWAYS use the real WhatsApp number +91-9831640808 — NEVER mask, redact, or replace it with placeholders like XXXXXXXXXX
 7. Make it SEO-friendly with the topic keywords appearing naturally
+8. Business facts: Suvee Fashion (never Suvee Wholesale); established March 2019 (7+ years); 500+ designs. Sets usually contain 3 or 4 pieces; minimum order 1 set; no single pieces. Address: 20/21 Bhagwan Ganguly Lane, 5th Floor, Near M Bazar, Near Howrah Maidan Metro Station, Howrah 711101. Open Monday to Saturday, 10:00 am to 6:30 pm; Sunday closed. Website: https://www.suveewholesale.com. Never invent testimonials or reviews.
 
 Return your response as valid JSON with this exact structure:
 {
@@ -369,7 +370,7 @@ Clean editorial blog cover composition, 1200x720 dimensions.`;
     const BUFFER_ACCESS_TOKEN = Deno.env.get("BUFFER_ACCESS_TOKEN");
     if (BUFFER_ACCESS_TOKEN) {
       try {
-        const postUrl = `https://suveefashion.lovable.app/blog/${insertData.slug}`;
+        const postUrl = `https://www.suveewholesale.com/blog/${insertData.slug}`;
         const caption = parsed.social_caption || `📖 ${parsed.title}\n\nRead more: ${postUrl}`;
 
         // Get Buffer profiles (channels)

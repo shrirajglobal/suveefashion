@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/hooks/use-toast";
+import { BUSINESS_HOURS } from "@/lib/constants";
 
 export default function Contact() {
   const { t } = useLanguage();
@@ -101,6 +102,15 @@ export default function Contact() {
 
           {/* Contact Info */}
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex flex-col gap-6">
+            <Card className="border-0 shadow-md">
+              <CardContent className="flex items-start gap-4 p-6">
+                <Clock className="mt-1 h-6 w-6 shrink-0 text-secondary" />
+                <div>
+                  <h3 className="font-display text-lg font-semibold text-foreground">Opening Hours</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{BUSINESS_HOURS}</p>
+                </div>
+              </CardContent>
+            </Card>
             <Card className="border-0 shadow-md">
               <CardContent className="flex items-start gap-4 p-6">
                 <MapPin className="mt-1 h-6 w-6 shrink-0 text-secondary" />

@@ -16,6 +16,8 @@ import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { SITE_URL } from "@/lib/constants";
+import { preloadedContent } from "@/lib/search-bootstrap";
+import { categoryPath, isPublicCategory, productPath, visibleProducts } from "@/lib/public-catalogue";
 
 interface Category {
   id: string;
@@ -67,7 +69,7 @@ function buildWhatsAppUrl(product: Product) {
 
 // ─── Share helper ───
 function shareProduct(product: Product) {
-  const url = `${SITE_URL}/catalogues?product=${product.id}`;
+  const url = `${SITE_URL}${productPath(product)}`;
   const msg = `🛍️ Check out *${product.name}*${product.fabric ? ` (${product.fabric})` : ""} | ${product.pcs_per_set} pcs/set\n\n${url}\n\nBrowse more at Suvee Fashion!`;
   if (typeof navigator !== "undefined" && navigator.share) {
     navigator.share({ title: product.name, text: msg, url }).catch(() => {
@@ -177,7 +179,7 @@ function ProductCard({
           </a>
         </div>
         <CardContent className="p-3 sm:p-4">
-          <h3 className="font-display text-sm font-semibold text-foreground line-clamp-1 sm:text-base">{product.name}</h3>
+          <h3 className="font-display text-sm font-semibold text-foreground line-clamp-1 sm:text-base"><Link to={productPath(product)}>{product.name}</Link></h3>
           {product.fabric && <p className="mt-0.5 text-[11px] text-muted-foreground sm:text-xs">{product.fabric}</p>}
           <div className="mt-2 flex items-center gap-1.5">
             <Badge variant="outline" className="text-[10px]"><Layers className="mr-0.5 h-3 w-3" />{product.pcs_per_set} pcs</Badge>
@@ -434,9 +436,9 @@ export default function Catalogues() {
   const { user, buyerStatus, discountPercent, businessName } = useAuth();
   const isApproved = !!(user && buyerStatus === "approved");
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState<Category[]>(() => preloadedContent()?.categories as Category[] || []);
+  const [products, setProducts] = useState<Product[]>(() => (preloadedContent()?.products.map(p => ({...p, wsp: null})) || []) as Product[]);
+  const [loading, setLoading] = useState(!preloadedContent()?.products.length);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -469,9 +471,9 @@ export default function Catalogues() {
         ]);
         if (catRes.error) throw catRes.error;
         if (prodRes.error) throw prodRes.error;
-        setCategories(catRes.data ?? []);
+        setCategories((catRes.data ?? []).filter(isPublicCategory));
         const prods = (prodRes.data ?? []).map((p: any) => ({ ...p, wsp: p.wsp ?? null })) as Product[];
-        setProducts(prods);
+        setProducts(visibleProducts(prods, catRes.data ?? []) as Product[]);
 
         // Compute max price (only meaningful when wsp is present)
         const wspValues = prods.map(p => Number(p.wsp) || 0).filter(v => v > 0);
@@ -639,7 +641,7 @@ export default function Catalogues() {
           <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="font-display text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">
             {t("nav.catalogues")}
           </motion.h1>
-          <p className="mt-2 text-sm text-muted-foreground sm:text-base">850+ designs across all categories</p>
+          <p className="mt-2 text-sm text-muted-foreground sm:text-base">500+ designs across all categories</p>
           <div className="mx-auto mt-5 flex max-w-md items-center gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -656,8 +658,8 @@ export default function Catalogues() {
           <div className="flex items-center gap-2 py-3">
             <Button size="sm" variant={selectedCategory === null ? "default" : "outline"} className="shrink-0 text-xs" onClick={() => setSelectedCategory(null)}>All</Button>
             {categories.map((cat) => (
-              <Button key={cat.id} size="sm" variant={selectedCategory === cat.id ? "default" : "outline"} className="shrink-0 text-xs whitespace-nowrap" onClick={() => setSelectedCategory(cat.id)}>
-                {getCategoryName(cat)}
+              <Button key={cat.id} size="sm" variant={selectedCategory === cat.id ? "default" : "outline"} className="shrink-0 text-xs whitespace-nowrap" asChild>
+                <Link to={categoryPath(cat)}>{getCategoryName(cat)}</Link>
               </Button>
             ))}
 

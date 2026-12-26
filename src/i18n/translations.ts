@@ -77,9 +77,9 @@ export const translations = {
     bn: "৩৭০০+ খুচরা বিক্রেতা",
   },
   "about.stat_designs": {
-    en: "850+ Designs",
-    hi: "850+ डिज़ाइन",
-    bn: "৮৫০+ ডিজাইন",
+    en: "500+ Designs",
+    hi: "500+ डिज़ाइन",
+    bn: "৫০০+ ডিজাইন",
   },
   "about.stat_years": {
     en: "7+ Years",
@@ -212,9 +212,9 @@ export const translations = {
     bn: "WhatsApp-এ চ্যাট করুন",
   },
   "contact.address": {
-    en: "20/21 Bhawan Ganguly Lane, 5th Floor, Howrah 711101",
-    hi: "20/21 भवन गंगुली लेन, 5वीं मंजिल, हावड़ा 711101",
-    bn: "২০/২১ ভবন গঙ্গুলী লেন, ৫ম তলা, হাওড়া ৭১১১০১",
+    en: "20/21 Bhagwan Ganguly Lane, 5th Floor, Near M Bazar, Near Howrah Maidan Metro Station, Howrah 711101",
+    hi: "20/21 भगवान गंगुली लेन, 5वीं मंजिल, एम बाज़ार के पास, हावड़ा मैदान मेट्रो स्टेशन के पास, हावड़ा 711101",
+    bn: "২০/২১ ভগবান গঙ্গুলী লেন, ৫ম তলা, এম বাজারের কাছে, হাওড়া ময়দান মেট্রো স্টেশনের কাছে, হাওড়া ৭১১১০১",
   },
 
   // About Page
